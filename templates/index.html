@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SubsetGuard — Fraud Detection Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">∑</span>
+          <div>
+            <h1>SubsetGuard</h1>
+            <p class="tagline">Financial fraud detection via subset-sum</p>
+          </div>
+        </div>
+        <span id="health-badge" class="badge badge-muted">Checking API…</span>
+      </header>
+
+      <main class="layout">
+        <section class="panel" aria-labelledby="data-heading">
+          <h2 id="data-heading">1. Load transactions</h2>
+          <p class="hint">
+            Upload a CSV or load the sample dataset. Required column:
+            <code>amount</code>
+          </p>
+
+          <div class="actions-row">
+            <label class="file-btn">
+              <input type="file" id="csv-file" accept=".csv" hidden />
+              Upload CSV
+            </label>
+            <button type="button" id="btn-seed" class="btn btn-secondary">
+              Load sample data
+            </button>
+          </div>
+
+          <div class="field">
+            <label for="batch-select">Active batch</label>
+            <select id="batch-select">
+              <option value="">— Select a batch —</option>
+            </select>
+          </div>
+
+          <div id="toast" class="toast" role="status" hidden></div>
+        </section>
+
+        <section class="panel panel-wide" aria-labelledby="tx-heading">
+          <div class="panel-head">
+            <h2 id="tx-heading">2. Transactions</h2>
+            <span id="tx-count" class="muted">0 rows</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Amount</th>
+                  <th>Description</th>
+                  <th>Date</th>
+                  <th>Account</th>
+                </tr>
+              </thead>
+              <tbody id="tx-table-body">
+                <tr>
+                  <td colspan="5" class="empty">
+                    Load a batch to see transactions
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="detect-heading">
+          <h2 id="detect-heading">3. Run detection</h2>
+          <p class="hint">
+            Find subsets of transactions that sum to the target (e.g. $50,000
+            reporting threshold).
+          </p>
+
+          <form id="detect-form" class="form-grid">
+            <div class="field">
+              <label for="target">Target amount ($)</label>
+              <input
+                type="number"
+                id="target"
+                step="0.01"
+                min="0"
+                value="50000"
+                required
+              />
+            </div>
+            <div class="field">
+              <label for="tolerance">Tolerance (± $)</label>
+              <input
+                type="number"
+                id="tolerance"
+                step="0.01"
+                min="0"
+                value="0"
+              />
+            </div>
+            <div class="field">
+              <label for="min-subset">Min subset size</label>
+              <input type="number" id="min-subset" min="2" max="28" value="2" />
+            </div>
+            <div class="field">
+              <label for="max-solutions">Max solutions</label>
+              <input
+                type="number"
+                id="max-solutions"
+                min="1"
+                max="20"
+                value="10"
+              />
+            </div>
+            <button
+              type="submit"
+              class="btn btn-primary btn-block"
+              id="btn-detect"
+            >
+              Detect suspicious subsets
+            </button>
+          </form>
+        </section>
+
+        <section class="panel panel-wide" aria-labelledby="results-heading">
+          <div class="panel-head">
+            <h2 id="results-heading">4. Suspicious subsets</h2>
+            <button
+              type="button"
+              id="btn-refresh-alerts"
+              class="btn btn-ghost btn-sm"
+            >
+              Refresh history
+            </button>
+          </div>
+          <div id="results-summary" class="results-summary muted">
+            Run detection to see alerts.
+          </div>
+          <div id="alerts-container" class="alerts-container"></div>
+        </section>
+
+        <aside class="panel panel-info">
+          <h2>How it works</h2>
+          <ul class="info-list">
+            <li>
+              <strong>Subset-sum problem:</strong> given amounts and a target
+              <em>T</em>, find which transactions add up to <em>T</em>.
+            </li>
+            <li>
+              <strong>Structuring:</strong> many deposits just under a limit can
+              sum to a round total without triggering a single large report.
+            </li>
+            <li>
+              <strong>Sample demo:</strong> load sample data and use target
+              <strong>$50,000</strong> — five deposits on ACC-1001 match
+              exactly.
+            </li>
+          </ul>
+          <p class="hint mono">
+            Algorithm: backtracking with pruning · Max 28 txs
+          </p>
+        </aside>
+      </main>
+
+      <footer class="footer">
+        <p>
+          College project — Flask + SQLite + subset-sum · REST API under
+          <code>/api/*</code>
+        </p>
+      </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+  </body>
+</html>
